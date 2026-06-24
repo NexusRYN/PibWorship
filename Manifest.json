@@ -1,0 +1,22 @@
+{
+  "name": "Ministério de Louvor - Cifras",
+  "short_name": "Louvores",
+  "description": "Aplicativo de gerenciamento de cifras e setlists em tempo real.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#7C3AED",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InWorship | Design Premium</title>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7C3AED">
+<meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- Fontes Modernas -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Biblioteca de Conexão do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(reg => console.log('Aplicativo registrado com sucesso!', reg))
+        .catch(err => console.log('Erro ao registrar o app:', err));
+    });
+  }
+</script>
+</head>
+<body>
+
+    <!-- Sidebar Lateral -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="ri-flashlight-fill"></i>
+            <h2>InWorship</h2>
+        </div>
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard"><i class="ri-dashboard-3-line"></i> Dashboard</a>
+            <a href="#" class="nav-link" data-page="biblioteca"><i class="ri-music-2-line"></i> Biblioteca</a>
+            <a href="#" class="nav-link" data-page="setlists"><i class="ri-play-list-add-line"></i> Setlists</a>
+            <a href="#" class="nav-link" data-page="ensaio"><i class="ri-pulse-line"></i> Modo Ensaio</a>
+            <a href="#" class="nav-link" data-page="palco"><i class="ri-eye-line"></i> Modo Palco</a>
+        </nav>
+        
+        <div class="user-profile" id="userProfileSelector" title="Clique para mudar o nível de acesso">
+            <div class="avatar"><i class="ri-user-star-line"></i></div>
+            <div class="info">
+                <span class="name">LOUVOR</span>
+                <span class="role" id="currentRoleDisplay">Administrador</span>
+            </div>
+            <i class="ri-arrow-up-down-line" style="font-size: 0.8rem; color: var(--text-muted);"></i>
+        </div>
+    </aside>
+
+    <!-- Painel de Conteúdo -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" id="globalSearch" placeholder="Pesquisar músicas ou artistas instantaneamente...">
+            </div>
+            <div class="topbar-actions">
+                <button id="themeToggle" class="icon-btn" title="Alternar Cor de Fundo"><i class="ri-sun-line"></i></button>
+            </div>
+        </header>
+
+        <!-- Toast de Notificação -->
+        <div id="notificationToast" class="toast hidden">
+            <i class="ri-notification-badge-line"></i> <span id="notificationText">Sincronizado</span>
+        </div>
+
+        <div id="app-content" class="content-area">
+            <!-- Injetado por app.js -->
+        </div>
+    </main>
+
+    <!-- MODAL: Adicionar / Editar Música -->
+    <div id="songModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalSongTitle">Novo Louvor</h3>
+                <button class="icon-btn close-modal"><i class="ri-close-line"></i></button>
+            </div>
+            <form id="songForm" class="modal-form">
+                <input type="hidden" id="songId">
+                <div class="form-group">
+                    <label>Título do Louvor *</label>
+                    <input type="text" id="formSongTitle" required placeholder="Ex: Quão Grande É o Meu Deus">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Artista / Ministério *</label>
+                        <input type="text" id="formSongArtist" required placeholder="Ex: Soraya Moraes">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoria *</label>
+                        <select id="formSongCategory">
+                            <option value="Adoração">Adoração</option>
+                            <option value="Celebração">Celebração</option>
+                            <option value="Clamor">Clamor</option>
+                            <option value="Abertura">Abertura</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tom Original *</label>
+                        <select id="formSongTone"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>BPM</label>
+                        <input type="number" id="formSongBpm" placeholder="Ex: 78">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Letra com Cifra *</label>
+                    <textarea id="formSongChords" rows="10" required placeholder="G                  Em&#10;Quão grande é o meu Deus..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Observações Técnicas</label>
+                    <input type="text" id="formSongNotes" placeholder="Ex: Começa apenas com teclado e voz">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar na Nuvem</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Criar / Editar Setlist -->
+    <div id="setlistModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalSetlistTitle">Montar Roteiro</h3>
+                <button class="icon-btn close-modal"><i class="ri-close-line"></i></button>
+            </div>
+            <form id="setlistForm" class="modal-form">
+                <input type="hidden" id="setlistId">
+                <div class="form-group">
+                    <label>Identificação do Culto *</label>
+                    <input type="text" id="formSetlistName" required placeholder="Ex: Culto de Jovens - Domingo">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data *</label>
+                        <input type="date" id="formSetlistDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Horário *</label>
+                        <input type="time" id="formSetlistTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Dirigente / Responsável *</label>
+                    <input type="text" id="formSetlistLeader" required placeholder="Ex: Rayan">
+                </div>
+                <div class="form-group">
+                    <label>Selecione as Músicas (Marque na ordem que deseja tocar)</label>
+                    <div id="setlistSongsSelector" class="songs-selector-list"></div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Fixar Roteiro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
